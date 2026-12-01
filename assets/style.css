@@ -1,0 +1,186 @@
+/* Course stylesheet — shared by every lesson and reference doc.
+   Tufte-leaning: one readable column, generous margins, sidenote-style asides. */
+
+@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap");
+
+:root {
+  --bg: #fffff8;
+  --ink: #1f1d1a;
+  --muted: #6b665e;
+  --rule: #e4e0d4;
+  --panel: #f6f3e8;
+  --accent: #8a2a1c;      /* oxblood — headings, links */
+  --good: #2f6b3a;
+  --good-bg: #e6f0e3;
+  --bad: #9a2b20;
+  --bad-bg: #f6e3df;
+  --warn-bg: #fbf0d6;
+  --code-bg: #f1ede0;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1a17;
+    --ink: #e9e5da;
+    --muted: #a39d90;
+    --rule: #3a372f;
+    --panel: #24221d;
+    --accent: #e2876f;
+    --good: #8fcf98;
+    --good-bg: #21321f;
+    --bad: #f0958a;
+    --bad-bg: #3a2320;
+    --warn-bg: #352d19;
+    --code-bg: #2a2822;
+  }
+}
+
+* { box-sizing: border-box; }
+html { font-size: 18px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--serif);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem 1rem 5rem;
+}
+
+/* ---------- type ---------- */
+h1, h2, h3 { font-weight: 600; line-height: 1.25; }
+h1 { font-size: 2.1rem; margin: .2rem 0 .6rem; }
+h2 { font-size: 1.35rem; margin: 2.6rem 0 .6rem; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: 1.8rem 0 .4rem; }
+p, li { hyphens: auto; }
+a { color: var(--accent); text-underline-offset: 2px; }
+code, kbd { font-family: var(--mono); font-size: .82em; background: var(--code-bg); padding: .08em .3em; border-radius: 3px; }
+pre { font-family: var(--mono); font-size: .8rem; background: var(--code-bg); padding: .9rem 1rem; border-radius: 4px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+
+/* ---------- lesson chrome ---------- */
+.kicker { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.15rem; font-style: italic; color: var(--muted); margin-top: 0; }
+.crumbs { font-family: var(--mono); font-size: .72rem; color: var(--muted); margin-bottom: 1.8rem; }
+.crumbs a { color: var(--muted); }
+
+/* The single idea of the lesson */
+.big-idea {
+  border-left: 3px solid var(--accent);
+  padding: .3rem 0 .3rem 1rem;
+  margin: 2rem 0;
+  font-size: 1.2rem;
+}
+
+/* Sidenote-ish aside: margin note on wide screens, inline box on narrow */
+.aside {
+  font-size: .85rem;
+  color: var(--muted);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: .5rem 0;
+  margin: 1.2rem 0;
+}
+.aside b { color: var(--ink); }
+
+.callout { background: var(--panel); border-radius: 6px; padding: .9rem 1.1rem; margin: 1.4rem 0; }
+.callout.warn { background: var(--warn-bg); }
+.callout > :first-child { margin-top: 0; }
+.callout > :last-child { margin-bottom: 0; }
+
+blockquote { margin: 1.2rem 0; padding-left: 1rem; border-left: 2px solid var(--rule); font-style: italic; }
+blockquote cite { display: block; font-style: normal; font-size: .8rem; color: var(--muted); margin-top: .3rem; }
+
+/* ---------- tables ---------- */
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; font-variant-numeric: tabular-nums; }
+th, td { padding: .35rem .6rem; text-align: left; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; border-bottom: 1.5px solid var(--ink); }
+td.num, th.num { text-align: right; }
+tr.hl td { background: var(--panel); }
+tr.dim td { color: var(--muted); }
+caption { caption-side: bottom; text-align: left; font-size: .78rem; color: var(--muted); padding-top: .5rem; }
+
+/* ---------- quiz component (assets/course.js) ---------- */
+.quiz { counter-reset: q; margin: 1.5rem 0; }
+.q { counter-increment: q; border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.1rem; margin: 1rem 0; }
+.q .stem::before { content: counter(q) ". "; font-weight: 600; color: var(--accent); }
+.q .stem { margin: 0 0 .7rem; }
+.q .opts { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
+.q .opts button {
+  width: 100%; text-align: left; font: inherit; font-size: .95rem; color: var(--ink);
+  background: var(--panel); border: 1px solid transparent; border-radius: 4px;
+  padding: .5rem .75rem; cursor: pointer;
+}
+.q .opts button:hover:not(:disabled) { border-color: var(--accent); }
+.q .opts button:disabled { cursor: default; }
+.q .opts button.right { background: var(--good-bg); border-color: var(--good); }
+.q .opts button.wrong { background: var(--bad-bg); border-color: var(--bad); }
+.q .why { margin: .8rem 0 0; font-size: .9rem; }
+.q .why .verdict { font-weight: 600; }
+.q .why .verdict.right { color: var(--good); }
+.q .why .verdict.wrong { color: var(--bad); }
+.quiz-score { font-family: var(--mono); font-size: .8rem; color: var(--muted); }
+
+/* ---------- recall component ---------- */
+.recall { border: 1px dashed var(--rule); border-radius: 6px; padding: 1rem 1.1rem; margin: 1rem 0; }
+.recall .prompt { margin: 0 0 .6rem; font-weight: 600; }
+.recall textarea {
+  width: 100%; min-height: 5rem; font: inherit; font-size: .92rem; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: .5rem .6rem; resize: vertical;
+}
+.recall .model { margin-top: .8rem; padding: .7rem .9rem; background: var(--panel); border-radius: 4px; font-size: .92rem; }
+.recall .model > :first-child { margin-top: 0; }
+.recall .model > :last-child { margin-bottom: 0; }
+
+button.btn {
+  font-family: var(--mono); font-size: .75rem; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--accent); background: transparent; border: 1px solid var(--accent);
+  border-radius: 4px; padding: .35rem .8rem; margin-top: .6rem; cursor: pointer;
+}
+button.btn:hover { background: var(--accent); color: var(--bg); }
+
+/* ---------- widget frame (lesson-specific interactives) ---------- */
+.widget { background: var(--panel); border-radius: 6px; padding: 1rem 1.1rem; margin: 1.5rem 0; }
+.widget label { font-size: .88rem; }
+.widget input[type=range] { width: 100%; accent-color: var(--accent); }
+.widget select { font: inherit; font-size: .88rem; }
+.widget .readout { font-family: var(--mono); font-size: .8rem; margin-top: .7rem; white-space: pre-wrap; }
+
+/* ---------- footer blocks ---------- */
+.source { border-top: 2px solid var(--ink); margin-top: 3rem; padding-top: 1rem; }
+.source h2 { margin-top: 0; color: var(--ink); font-size: 1rem; text-transform: uppercase; letter-spacing: .06em; font-family: var(--mono); }
+.ask { background: var(--panel); border-radius: 6px; padding: .9rem 1.1rem; margin: 1.5rem 0; font-size: .95rem; }
+nav.next { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-family: var(--mono); font-size: .78rem; margin-top: 2.5rem; }
+
+/* ---------- reference docs: denser ---------- */
+body.ref main { max-width: 48rem; }
+body.ref h2 { margin-top: 2rem; }
+dl.gloss dt { font-weight: 600; margin-top: 1rem; }
+dl.gloss dt code { font-weight: 400; }
+dl.gloss dd { margin: .15rem 0 0 0; }
+dl.gloss dd .eg { color: var(--muted); font-size: .88rem; display: block; }
+.status { font-family: var(--mono); font-size: .68rem; padding: .1rem .4rem; border-radius: 3px; white-space: nowrap; }
+.status.done { background: var(--good-bg); color: var(--good); }
+.status.wip { background: var(--warn-bg); color: var(--ink); }
+.status.todo { background: var(--panel); color: var(--muted); }
+
+/* ---------- print ---------- */
+@media print {
+  html { font-size: 11pt; }
+  body { background: #fff; color: #000; }
+  main { max-width: none; padding: 0; }
+  .recall textarea, button, .widget, nav.next, .ask { display: none !important; }
+  .recall .model, .q .why { display: block !important; }
+  .q { break-inside: avoid; }
+  a { color: #000; }
+  h2 { break-after: avoid; }
+}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline Map</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="ref">
+<main>
+<div class="crumbs"><a href="glossary.html">Glossary</a> · <a href="../lessons/0001-population-and-censoring.html">Lesson 1</a></div>
+<div class="kicker">Reference · status as of 2026-11-03</div>
+<h1>Pipeline map</h1>
+<p class="muted">The thirteen steps from <a href="../../docs/modelling-pipeline-steps.md">modelling-pipeline-steps.md</a>,
+where you are on each, and the one question that orders them.</p>
+
+<div class="big-idea">Before any step, ask: <strong>does this touch the label?</strong> If yes, it goes after the split (Step 6).</div>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>#</th><th>Step</th><th>Touches label?</th><th>Where</th><th>Status</th><th>Lesson</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Scope &amp; population</td><td>no</td><td>nb 1</td><td><span class="status done">done</span></td><td><a href="../lessons/0001-population-and-censoring.html">L1</a></td></tr>
+    <tr><td>2</td><td>Label definition</td><td>defines it</td><td>nb 1</td><td><span class="status done">done</span></td><td><a href="../lessons/0001-population-and-censoring.html">L1</a></td></tr>
+    <tr><td>3a</td><td>Mechanical triage</td><td>no</td><td>nb 2</td><td><span class="status done">done</span></td><td>L3 (planned)</td></tr>
+    <tr><td>3b</td><td>Leakage screening</td><td>audit only, never a selector</td><td>nb 2</td><td><span class="status done">done</span></td><td>L2 (planned)</td></tr>
+    <tr><td>4</td><td>Profiling (target-free)</td><td>no</td><td>nb 3</td><td><span class="status wip">in progress</span></td><td>L4 (planned)</td></tr>
+    <tr><td>5</td><td>Outlier &amp; data quality</td><td>no (thresholds fit on train)</td><td>—</td><td><span class="status todo">todo</span></td><td></td></tr>
+    <tr class="hl"><td>6</td><td><strong>Temporal split</strong></td><td>—</td><td>—</td><td><span class="status todo">todo</span></td><td></td></tr>
+    <tr><td>7</td><td>Univariate screening (WOE/IV)</td><td><strong>yes</strong></td><td>—</td><td><span class="status todo">todo</span></td><td></td></tr>
+    <tr><td>8</td><td>Imputation</td><td>fit on train</td><td>—</td><td><span class="status todo">todo</span></td><td></td></tr>
+    <tr><td>9</td><td>Feature engineering</td><td>re-screen via 7</td><td>—</td><td><span class="status todo">todo</span></td><td></td></tr>
+    <tr><td>10</td><td>Baseline</td><td>yes</td><td>—</td><td><span class="status todo">todo</span></td><td></td></tr>
+    <tr><td>11</td><td>Model training</td><td>yes</td><td>—</td><td><span class="status todo">todo</span></td><td></td></tr>
+    <tr><td>12</td><td>Calibration</td><td>yes</td><td>—</td><td><span class="status todo">todo</span></td><td></td></tr>
+    <tr><td>13</td><td>Threshold &amp; policy</td><td>yes</td><td>—</td><td><span class="status todo">todo</span></td><td></td></tr>
+  </tbody>
+</table></div>
+
+<div class="callout warn">
+<p><strong>Heads-up on notebook 3.</strong> Cells 4–5 (<em>"Bivariate: each feature vs the label"</em>)
+correlate every feature with <code>default</code> and compute default rate per category on all
+589,488 rows. That is Step 7 work running before Step 6. Look at the output if you like,
+but don't let it decide which features you keep. Lesson 4 covers why.</p>
+</div>
+
+<h2>What's in hand after Steps 1–3</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Artefact</th><th>Contents</th></tr></thead>
+  <tbody>
+    <tr><td><code>accepted_36_month_population.csv</code></td><td>589,488 rows × 151 cols, <code>default</code> added, <code>loan_status</code> dropped</td></tr>
+    <tr><td><code>data/interim/column_spec.csv</code></td><td>verdict + reason for all 151 columns, 68 kept</td></tr>
+    <tr><td><code>data/interim/leakage_audit.csv</code></td><td>null rate &amp; mean by class for banned columns: the evidence, not the selector</td></tr>
+    <tr><td><code>data/interim/v1_features.csv</code> / <code>v1_labels.csv</code></td><td>X (68 cols) and y (base rate 14.03%)</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Funnel</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Filter</th><th class="num">Rows</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Raw file</td><td class="num">2,260,701</td><td></td></tr>
+    <tr><td>Issued 2012-01..2015-12</td><td class="num">844,905</td><td>ceiling = snapshot − term; floor = policy change, low volume</td></tr>
+    <tr><td><code>term == 36 months</code></td><td class="num">589,635</td><td>60-month loans from the window run past the snapshot</td></tr>
+    <tr><td>resolved <code>loan_status</code></td><td class="num">589,488</td><td>147 censored loans excluded, not coded 0</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="traps">Ordering traps</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Trap</th><th>Why it's wrong</th></tr></thead>
+  <tbody>
+    <tr><td>Profile before filtering</td><td>Null rates are properties of the population, not the file</td></tr>
+    <tr><td>Code in-flight loans as 0</td><td>Censoring: the ending is unknown, not good</td></tr>
+    <tr><td>Keep "resolved only" from young vintages</td><td>Resolved early = fast defaults + prepayers; selects on outcome timing</td></tr>
+    <tr><td>Drop rows whose outcome surprises you</td><td>Filtering on the target destroys calibration</td></tr>
+    <tr><td>Split after imputing</td><td>Fill values learned from test data</td></tr>
+    <tr><td>Random split</td><td>The future informs the past; deployment never works that way</td></tr>
+    <tr><td>Feature-vs-label screening on the full population</td><td>Test outcomes shape which features you keep</td></tr>
+    <tr><td>Rank correlations before leakage screening</td><td><code>recoveries</code> tops the list and looks like a discovery</td></tr>
+    <tr><td><code>was_missing</code> flag on a dropped leaky column</td><td>Re-imports the leakage you just removed</td></tr>
+  </tbody>
+</table></div>
+</main>
+</body>
+</html>

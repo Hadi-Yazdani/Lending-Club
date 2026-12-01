@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Glossary</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="ref">
+<main>
+<div class="crumbs"><a href="pipeline-map.html">Pipeline map</a> · <a href="../lessons/0001-population-and-censoring.html">Lesson 1</a></div>
+<div class="kicker">Reference</div>
+<h1>Glossary</h1>
+<p class="muted">The words this course uses, with one meaning each. Lessons stick to these definitions.
+Examples are measured on your v1 population unless stated otherwise.</p>
+
+<h2>Population &amp; label</h2>
+<dl class="gloss">
+  <dt id="population">Modelling population</dt>
+  <dd>The rows you model on, as opposed to the raw file. It defines what the model's output means.
+  <span class="eg">2,260,701 raw → 589,488 loans: 36-month, issued 2012-01..2015-12, resolved.</span></dd>
+
+  <dt id="label">Label (target)</dt>
+  <dd>The rule mapping a raw outcome to the value the model predicts, including its time horizon.
+  <span class="eg"><code>Fully Paid</code> → 0; <code>Charged Off</code>, <code>Default</code> → 1; everything else excluded.</span></dd>
+
+  <dt id="positive-class">Positive class</dt>
+  <dd>The class coded 1. It should be the event you're predicting, or precision and recall read backwards.
+  <span class="eg">Default = 1.</span></dd>
+
+  <dt id="base-rate">Base rate</dt>
+  <dd>The share of positives in the population. Any metric or probability is read against it.
+  <span class="eg">14.03% for v1; 18.64% if 60-month loans are mixed in.</span></dd>
+
+  <dt id="snapshot">Snapshot</dt>
+  <dd>The moment the data was extracted. Nothing after it is visible.
+  <span class="eg">End of 2018Q4.</span></dd>
+
+  <dt id="vintage">Vintage</dt>
+  <dd>The group of loans issued in the same period, usually a month or quarter. Vintages are compared as cohorts.
+  <span class="eg">"The 2015 vintage is 99.95% resolved."</span></dd>
+
+  <dt id="resolved">Resolved / terminal loan</dt>
+  <dd>A loan whose ending has happened: <code>Fully Paid</code>, <code>Charged Off</code>, <code>Default</code>.</dd>
+
+  <dt id="in-flight">In-flight loan</dt>
+  <dd>A loan still running at the snapshot: <code>Current</code>, <code>In Grace Period</code>, <code>Late (…)</code>. Its outcome is censored.</dd>
+
+  <dt id="censoring">Censoring (right-censoring)</dt>
+  <dd>The outcome exists but lies beyond the snapshot. "Not yet" is not "never": exclude it or model it with survival analysis, never code it as 0.
+  <span class="eg">A 2017 loan that is <code>Current</code> in Dec 2018.</span></dd>
+
+  <dt id="truncation">Truncation</dt>
+  <dd>The subject never entered the sample at all, so you have no partial information either.
+  <span class="eg">Rejected applicants: no loan, no ending, so they aren't in the accepted file.</span></dd>
+
+  <dt id="prepayment">Prepayment</dt>
+  <dd>Repaying before the term ends. Labelled <code>Fully Paid</code>, but it earns less interest than a full-term loan, so revenue estimates that assume full interest overstate it.</dd>
+</dl>
+
+<h2>Triage &amp; leakage</h2>
+<dl class="gloss">
+  <dt id="leakage">Data leakage</dt>
+  <dd>"Information that would not be available at prediction time is used when building the model."
+  <span class="eg">— <a href="https://scikit-learn.org/stable/common_pitfalls.html#data-leakage">scikit-learn, Common pitfalls §12.2</a>. <code>recoveries &gt; 0</code> covers 77.8% of Charged Off loans and 0.0% of Fully Paid.</span></dd>
+
+  <dt id="time-machine">Time-machine test</dt>
+  <dd>For each column, ask whether its value was knowable at the moment of the funding decision. The question is about timing, not subject matter.</dd>
+
+  <dt id="clock">Clock (application / bureau pull / servicing)</dt>
+  <dd>When a column's value was written. Application and bureau-pull values are allowed; servicing values (written after funding) are banned.
+  <span class="eg"><code>fico_range_low</code> = bureau pull (allowed). <code>last_fico_range_low</code> = servicing (banned).</span></dd>
+
+  <dt id="whitelist">Whitelist</dt>
+  <dd>Only listed columns are allowed in. It fails closed: a column added to a later export is ignored rather than silently admitted.</dd>
+
+  <dt id="spec">Column spec</dt>
+  <dd>A verdict plus a reason for <em>every</em> column, not a list of survivors. Reasons: leakage, empty, constant, identifier, free_text, policy, post_decision, label.
+  <span class="eg"><code>data/interim/column_spec.csv</code>: 151 rows, 68 kept.</span></dd>
+
+  <dt id="structural-missing">Structural missingness</dt>
+  <dd>A blank that means something: "never happened", "product didn't exist yet", or "genuinely unknown". Each meaning needs a different handling.
+  <span class="eg"><code>mths_since_last_record</code> is 83% null because 83% of borrowers have no public record.</span></dd>
+
+  <dt id="nunique-trap"><code>nunique()</code> trap</dt>
+  <dd><code>nunique()</code> drops NaN by default, so a 99.96%-null column with one value looks "constant". Always read it next to the null rate.</dd>
+</dl>
+
+<p class="small muted">New terms get added here as lessons introduce them.</p>
+</main>
+</body>
+</html>

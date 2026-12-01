@@ -1,0 +1,152 @@
+column,keep,reason
+id,False,identifier
+member_id,False,empty
+loan_amnt,True,origination-time loan or bureau field
+funded_amnt,False,post_decision
+funded_amnt_inv,False,post_decision
+term,False,constant
+int_rate,True,origination-time loan or bureau field
+installment,True,origination-time loan or bureau field
+grade,True,origination-time loan or bureau field
+sub_grade,True,origination-time loan or bureau field
+emp_title,False,free_text
+emp_length,True,origination-time loan or bureau field
+home_ownership,True,origination-time loan or bureau field
+annual_inc,True,origination-time loan or bureau field
+verification_status,True,origination-time loan or bureau field
+issue_d,False,policy
+pymnt_plan,False,leakage
+url,False,identifier
+desc,False,free_text
+purpose,True,origination-time loan or bureau field
+title,False,free_text
+zip_code,False,identifier
+addr_state,True,origination-time loan or bureau field
+dti,True,origination-time loan or bureau field
+delinq_2yrs,True,origination-time loan or bureau field
+earliest_cr_line,True,origination-time loan or bureau field
+fico_range_low,True,origination-time loan or bureau field
+fico_range_high,True,origination-time loan or bureau field
+inq_last_6mths,True,origination-time loan or bureau field
+mths_since_last_delinq,True,origination-time loan or bureau field
+mths_since_last_record,True,origination-time loan or bureau field
+open_acc,True,origination-time loan or bureau field
+pub_rec,True,origination-time loan or bureau field
+revol_bal,True,origination-time loan or bureau field
+revol_util,True,origination-time loan or bureau field
+total_acc,True,origination-time loan or bureau field
+initial_list_status,False,post_decision
+out_prncp,False,leakage
+out_prncp_inv,False,leakage
+total_pymnt,False,leakage
+total_pymnt_inv,False,leakage
+total_rec_prncp,False,leakage
+total_rec_int,False,leakage
+total_rec_late_fee,False,leakage
+recoveries,False,leakage
+collection_recovery_fee,False,leakage
+last_pymnt_d,False,leakage
+last_pymnt_amnt,False,leakage
+next_pymnt_d,False,empty
+last_credit_pull_d,False,leakage
+last_fico_range_high,False,leakage
+last_fico_range_low,False,leakage
+collections_12_mths_ex_med,True,origination-time loan or bureau field
+mths_since_last_major_derog,True,origination-time loan or bureau field
+policy_code,False,constant
+application_type,True,origination-time loan or bureau field
+annual_inc_joint,False,empty
+dti_joint,False,empty
+verification_status_joint,False,empty
+acc_now_delinq,True,origination-time loan or bureau field
+tot_coll_amt,True,origination-time loan or bureau field
+tot_cur_bal,True,origination-time loan or bureau field
+open_acc_6m,False,empty
+open_act_il,False,empty
+open_il_12m,False,empty
+open_il_24m,False,empty
+mths_since_rcnt_il,False,empty
+total_bal_il,False,empty
+il_util,False,empty
+open_rv_12m,False,empty
+open_rv_24m,False,empty
+max_bal_bc,False,empty
+all_util,False,empty
+total_rev_hi_lim,True,origination-time loan or bureau field
+inq_fi,False,empty
+total_cu_tl,False,empty
+inq_last_12m,False,empty
+acc_open_past_24mths,True,origination-time loan or bureau field
+avg_cur_bal,True,origination-time loan or bureau field
+bc_open_to_buy,True,origination-time loan or bureau field
+bc_util,True,origination-time loan or bureau field
+chargeoff_within_12_mths,True,origination-time loan or bureau field
+delinq_amnt,True,origination-time loan or bureau field
+mo_sin_old_il_acct,True,origination-time loan or bureau field
+mo_sin_old_rev_tl_op,True,origination-time loan or bureau field
+mo_sin_rcnt_rev_tl_op,True,origination-time loan or bureau field
+mo_sin_rcnt_tl,True,origination-time loan or bureau field
+mort_acc,True,origination-time loan or bureau field
+mths_since_recent_bc,True,origination-time loan or bureau field
+mths_since_recent_bc_dlq,True,origination-time loan or bureau field
+mths_since_recent_inq,True,origination-time loan or bureau field
+mths_since_recent_revol_delinq,True,origination-time loan or bureau field
+num_accts_ever_120_pd,True,origination-time loan or bureau field
+num_actv_bc_tl,True,origination-time loan or bureau field
+num_actv_rev_tl,True,origination-time loan or bureau field
+num_bc_sats,True,origination-time loan or bureau field
+num_bc_tl,True,origination-time loan or bureau field
+num_il_tl,True,origination-time loan or bureau field
+num_op_rev_tl,True,origination-time loan or bureau field
+num_rev_accts,True,origination-time loan or bureau field
+num_rev_tl_bal_gt_0,True,origination-time loan or bureau field
+num_sats,True,origination-time loan or bureau field
+num_tl_120dpd_2m,True,origination-time loan or bureau field
+num_tl_30dpd,True,origination-time loan or bureau field
+num_tl_90g_dpd_24m,True,origination-time loan or bureau field
+num_tl_op_past_12m,True,origination-time loan or bureau field
+pct_tl_nvr_dlq,True,origination-time loan or bureau field
+percent_bc_gt_75,True,origination-time loan or bureau field
+pub_rec_bankruptcies,True,origination-time loan or bureau field
+tax_liens,True,origination-time loan or bureau field
+tot_hi_cred_lim,True,origination-time loan or bureau field
+total_bal_ex_mort,True,origination-time loan or bureau field
+total_bc_limit,True,origination-time loan or bureau field
+total_il_high_credit_limit,True,origination-time loan or bureau field
+revol_bal_joint,False,empty
+sec_app_fico_range_low,False,empty
+sec_app_fico_range_high,False,empty
+sec_app_earliest_cr_line,False,empty
+sec_app_inq_last_6mths,False,empty
+sec_app_mort_acc,False,empty
+sec_app_open_acc,False,empty
+sec_app_revol_util,False,empty
+sec_app_open_act_il,False,empty
+sec_app_num_rev_accts,False,empty
+sec_app_chargeoff_within_12_mths,False,empty
+sec_app_collections_12_mths_ex_med,False,empty
+sec_app_mths_since_last_major_derog,False,empty
+hardship_flag,False,leakage
+hardship_type,False,leakage
+hardship_reason,False,leakage
+hardship_status,False,leakage
+deferral_term,False,leakage
+hardship_amount,False,leakage
+hardship_start_date,False,leakage
+hardship_end_date,False,leakage
+payment_plan_start_date,False,leakage
+hardship_length,False,leakage
+hardship_dpd,False,leakage
+hardship_loan_status,False,leakage
+orig_projected_additional_accrued_interest,False,leakage
+hardship_payoff_balance_amount,False,leakage
+hardship_last_payment_amount,False,leakage
+disbursement_method,False,post_decision
+debt_settlement_flag,False,leakage
+debt_settlement_flag_date,False,leakage
+settlement_status,False,leakage
+settlement_date,False,leakage
+settlement_amount,False,leakage
+settlement_percentage,False,leakage
+settlement_term,False,leakage
+default,False,label

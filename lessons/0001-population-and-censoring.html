@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Population and Censoring</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/course.js" defer></script>
+</head>
+<body>
+<main>
+
+<div class="crumbs">
+  <a href="../reference/pipeline-map.html">Pipeline map</a> ·
+  <a href="../reference/glossary.html">Glossary</a> ·
+  Lesson 1 of the review of Steps 1–3
+</div>
+
+<div class="kicker">Lesson 1 · Steps 1 &amp; 2 · about 12 minutes</div>
+<h1>Your model can only learn from endings it has seen</h1>
+<p class="lede">Why notebook 1 filters before doing anything else, and why "still paying" is not a label.</p>
+
+<p>Notebook 1 is four lines of filtering and a label map, so it can feel like a warm-up.
+It isn't. Every number you compute later (null rates, IV, AUC, expected return) is a
+property of the rows that survive those four lines. This lesson is about why those
+particular lines, in that order.</p>
+
+<div class="big-idea">A label is an <em>ending</em>. You can only label rows whose ending has
+happened before your data snapshot. Step 1 picks rows that have had time to end. Step 2
+reads the ending off.</div>
+
+<!-- ============================================================ -->
+<h2>1 · Your model answers a narrower question than it looks</h2>
+
+<p>After notebook 1, the model's output is not "probability this loan defaults". It is</p>
+
+<pre><code>P( default | 36-month term, issued 2012-01..2015-12, approved by LC )</code></pre>
+
+<p>Each clause is one filter, and each filter narrows what the probability means
+(<a href="../../docs/modelling-pipeline-steps.md">pipeline doc, Step 1</a>). The last clause
+you never wrote as code: the accepted-loans file only <em>contains</em> approved loans. Rejected
+applicants never got a loan, so they never got an ending. That isn't
+<a href="../reference/glossary.html#censoring">censoring</a>. It's
+<a href="../reference/glossary.html#truncation">truncation</a>: those people never entered
+the sample. That is why reject inference is out of scope
+(<a href="../../docs/lending-club-task-definition.md">task definition §8</a>).</p>
+
+<!-- ============================================================ -->
+<h2>2 · The clock problem</h2>
+
+<p>Your file is a <a href="../reference/glossary.html#snapshot">snapshot</a> taken at the end
+of 2018Q4. A loan's ending can only be in the file if the loan had time to reach it by then.
+Try a few loans:</p>
+
+<div class="widget" id="clock">
+  <label>Issue month: <strong id="issueLabel"></strong></label>
+  <input type="range" id="issue" min="0" max="83" value="47">
+  <label>Term:
+    <select id="term"><option value="36">36 months</option><option value="60">60 months</option></select>
+  </label>
+  <div class="readout" id="readout"></div>
+</div>
+
+<p>A 36-month loan issued in December 2015 matures in December 2018, the last month of the
+snapshot. That is the reason for the 2015-12-31 ceiling. Move the slider one month later, or
+switch to 60 months, and the loan's natural end falls after the snapshot. <strong>The
+date window is derived from the term.</strong> That's why the two filters appear together.
+Neither works without the other.</p>
+
+<!-- ============================================================ -->
+<h2>3 · "Not yet" is not "never"</h2>
+
+<p>Some loans in the window are still <code>Current</code> or <code>Late</code> at snapshot
+time. Their outcome exists in the future, but you can't see it. That is
+<a href="../reference/glossary.html#censoring">right-censoring</a>. The survival-analysis
+literature names the classic mistake:</p>
+
+<blockquote>Right-censored individuals … "we did not (or can not) view the rest of their life
+history due to some external circumstances." Ignoring them is "a common mistake data analysts make."
+<cite>— lifelines documentation, <a href="https://lifelines.readthedocs.io/en/latest/Survival%20Analysis%20intro.html">Introduction to survival analysis</a></cite></blockquote>
+
+<p>You have three options for an in-flight loan, and two of them are wrong in opposite directions:</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Code it as</th><th>What you silently claim</th><th>Bias</th></tr></thead>
+  <tbody>
+    <tr><td><code>0</code></td><td>"not charged off yet" means "never will"</td><td>optimistic: future defaults labelled good</td></tr>
+    <tr><td><code>1</code></td><td>"late" means "will charge off"</td><td>pessimistic: every cure labelled bad</td></tr>
+    <tr class="hl"><td>exclude</td><td>"I don't know this ending"</td><td>none, <em>if</em> few rows are affected (§4)</td></tr>
+  </tbody>
+</table></div>
+
+<p>That is your <code>LABEL_MAP</code> plus <code>isin(RESOLVED)</code>. Anything not in the map
+is dropped, not guessed.</p>
+
+<!-- ============================================================ -->
+<h2>4 · The catch: excluding is only safe when almost everyone has finished</h2>
+
+<p>This part is easy to miss. Dropping in-flight loans is not automatically neutral. Below
+is your raw file, measured for this lesson: for every issue year, the share of loans that have
+resolved, and the default rate <em>among the resolved ones only</em>.</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Term</th><th>Issue year</th><th class="num">Loans</th><th class="num">Resolved</th><th class="num">Default rate among resolved</th></tr></thead>
+  <tbody>
+    <tr class="hl"><td>36m</td><td>2012</td><td class="num">43,470</td><td class="num">100.0%</td><td class="num">13.6%</td></tr>
+    <tr class="hl"><td>36m</td><td>2013</td><td class="num">100,422</td><td class="num">100.0%</td><td class="num">12.3%</td></tr>
+    <tr class="hl"><td>36m</td><td>2014</td><td class="num">162,570</td><td class="num">100.0%</td><td class="num">13.7%</td></tr>
+    <tr class="hl"><td>36m</td><td>2015</td><td class="num">283,173</td><td class="num">99.95%</td><td class="num">14.9%</td></tr>
+    <tr><td>36m</td><td>2016</td><td class="num">323,495</td><td class="num">71.8%</td><td class="num">19.9%</td></tr>
+    <tr><td>36m</td><td>2017</td><td class="num">320,419</td><td class="num">40.1%</td><td class="num">20.0%</td></tr>
+    <tr><td>36m</td><td>2018</td><td class="num">344,671</td><td class="num">12.0%</td><td class="num">13.3%</td></tr>
+    <tr class="dim"><td>60m</td><td>2014</td><td class="num">73,059</td><td class="num">82.9%</td><td class="num">31.1%</td></tr>
+    <tr class="dim"><td>60m</td><td>2015</td><td class="num">137,922</td><td class="num">67.1%</td><td class="num">36.4%</td></tr>
+  </tbody>
+  <caption>Shaded rows = your v1 population. Computed from accepted_2007_to_2018Q4.csv on 2026-11-03.</caption>
+</table></div>
+
+<p>Look at 2016 to 2018. If you kept only resolved loans, the default rate jumps to 20% and
+then falls back to 13%. Borrowers didn't swing like that. The rows did: in a young vintage,
+the loans that have <em>already</em> resolved are the ones that ended <em>early</em>, meaning
+fast defaulters plus early prepayers. Which group dominates depends on how young the vintage
+is. Dropping the in-flight loans there selects rows by <em>when their ending happened</em>,
+and that is correlated with the label.</p>
+
+<div class="callout">
+<p><strong>So Step 1 does the real work, not Step 2.</strong> The window is chosen so the
+vintages are ≥99.95% resolved. Then Step 2's exclusion removes only <strong>147 rows</strong>
+out of 589,635, and the bias it could introduce is negligible. Exclusion is only safe
+because the population was chosen first.</p>
+</div>
+
+<p>The two 60-month rows explain the term filter from the other side. A third of the 2015
+60-month book is still unresolved, and 60-month loans default far more often. Mix them in and the base
+rate goes from <strong>14.03%</strong> to <strong>18.64%</strong>
+(<a href="../../docs/data-profiling-findings.md">findings §1</a>). Part of that rise is a real
+difference between products, and part is the selection effect above.</p>
+
+<!-- ============================================================ -->
+<h2>5 · Why this comes before profiling</h2>
+
+<p>Filtering also changes the <em>columns</em>, not just the rows. In notebook 2 you met the
+evidence without its explanation:</p>
+<ul>
+  <li><code>term</code> has <code>nunique() == 1</code> only because Step 1 kept 36-month loans.</li>
+  <li><code>out_prncp</code> is constant at 0 only because Step 2 kept resolved loans: finished loans owe nothing.</li>
+  <li>The 239 joint applications all fall in 2015-10..2015-12, so <code>dti_joint</code> exists only in the future test window.</li>
+</ul>
+<p>Profile the raw file and you measure a different dataset from the one you'll model.
+That's the first ordering trap in your
+<a href="../reference/pipeline-map.html#traps">pipeline map</a>.</p>
+
+<hr>
+
+<!-- ============================================================ -->
+<h2>Practice: retrieve, don't re-read</h2>
+<p class="muted small">Answer without scrolling up. Getting it wrong while trying is what makes it stick.</p>
+
+<div class="recall">
+  <p class="prompt">In two or three sentences: why does the 2012–2015 date window only work together with the 36-month term filter?</p>
+  <div class="model">
+    <p>The snapshot ends in 2018Q4, so a loan's ending is only observable if it matures by then.
+    A 36-month loan issued by Dec 2015 matures by Dec 2018. A 60-month loan from 2015 runs into
+    2020, and a third of that vintage is still unresolved. The ceiling of the window
+    <em>is</em> "snapshot minus term".</p>
+  </div>
+</div>
+
+<div class="quiz">
+  <div class="q" data-correct="2">
+    <p class="stem">A 36-month loan issued in March 2015 shows <code>Late (31–120 days)</code> in the 2018Q4 snapshot. What goes in its <code>default</code> column?</p>
+    <ol class="opts">
+      <li>0: it has not charged off</li>
+      <li>1: late loans usually charge off</li>
+      <li>Nothing: drop the row, outcome unknown</li>
+      <li>0.5: halfway between the two outcomes</li>
+    </ol>
+    <div class="why">Its ending hasn't happened yet, so it is censored. "Usually" is the trap: coding it 1 mislabels every loan that cures. This is one of the 147 rows Step 2 removed.</div>
+  </div>
+
+  <div class="q" data-correct="3">
+    <p class="stem">Why can't 60-month loans issued in 2015 share the v1 date window?</p>
+    <ol class="opts">
+      <li>Lending Club stopped offering them that year</li>
+      <li>They have far too few rows overall</li>
+      <li>Their interest rates are on another scale</li>
+      <li>Many of their endings are still unobserved</li>
+    </ol>
+    <div class="why">They mature in 2020, after the 2018Q4 snapshot. 33% of the 2015 60-month vintage is unresolved, and the resolved part is skewed toward early endings. There are 137,922 of them, so row count isn't the issue.</div>
+  </div>
+
+  <div class="q" data-correct="1">
+    <p class="stem">Drop the term filter and the base rate rises from 14.03% to 18.64%. What does that mainly tell you?</p>
+    <ol class="opts">
+      <li>Base rates always rise with more data</li>
+      <li>Longer loans default more, so mix matters</li>
+      <li>The filter code has a bug somewhere</li>
+      <li>Censored loans were wrongly coded as defaults</li>
+    </ol>
+    <div class="why">Resolved 60-month loans default at 25–36% in these years, against roughly 12–15% for 36-month loans. The base rate is a property of the population mix, which is why you compute it rather than assume it.</div>
+  </div>
+
+  <div class="q" data-correct="0">
+    <p class="stem">Why does profiling come after the population filters, not before?</p>
+    <ol class="opts">
+      <li>Null rates describe the population, not the file</li>
+      <li>Profiling the whole raw file takes too long</li>
+      <li>Filtering first removes all of the outlier rows</li>
+      <li>Profiling tools always need the label column first</li>
+    </ol>
+    <div class="why">Columns like <code>sec_app_*</code> are populated in the full file but 100% null in your window, and <code>term</code> is constant only after filtering. Profile first and you describe a dataset you'll never model.</div>
+  </div>
+
+  <div class="q" data-correct="3">
+    <p class="stem">In general, if you code every in-flight loan as <code>0</code>, the resulting model is biased how?</p>
+    <ol class="opts">
+      <li>Pessimistic: some future repayments get labelled bad</li>
+      <li>Unchanged: in-flight loans cancel each other out</li>
+      <li>Uncalibrated, but only for the grade-A loans</li>
+      <li>Optimistic: some future defaults get labelled good</li>
+    </ol>
+    <div class="why">"Not yet" becomes "never". Some of those loans will charge off next year, but you've told the model they're good, so it underestimates risk everywhere.</div>
+  </div>
+
+  <div class="q" data-correct="1">
+    <p class="stem">Your finished model outputs PD = 0.10 for an applicant. Strictly, that is the default probability for…</p>
+    <ol class="opts">
+      <li>any Lending Club loan of any term</li>
+      <li>a 36-month loan like those LC approved</li>
+      <li>any loan application, whether approved or rejected</li>
+      <li>the applicant's next loan from any lender</li>
+    </ol>
+    <div class="why">Every filter is a clause in the conditional. "Approved by LC" is the one you never coded. Rejected applicants are truncated (never in the sample), so scoring them extrapolates beyond anything the model saw.</div>
+  </div>
+
+  <div class="q" data-correct="2">
+    <p class="stem">You keep only <em>resolved</em> 36-month loans from 2017 (40% of that vintage). Their default rate is 20.0%. What's the best explanation?</p>
+    <ol class="opts">
+      <li>2017 borrowers were simply much riskier people</li>
+      <li>Lending Club changed its label definition then</li>
+      <li>Resolved early means mostly defaults and prepayers</li>
+      <li>Prepayments were recorded as charge-offs that year</li>
+    </ol>
+    <div class="why">Some real drift between vintages is possible, but look at 2018 in the table: 13.3%. Riskier borrowers can't explain a swing up and then down. Selection by <em>when the loan ended</em> can.</div>
+  </div>
+
+  <p class="quiz-score"></p>
+</div>
+
+<div class="recall">
+  <p class="prompt">Excluding in-flight loans was correct in your project. Describe a situation where excluding them would still bias the data, and say which step protected you from it.</p>
+  <div class="model">
+    <p>If a large share of a vintage is still in flight, the resolved loans are not a random
+    subset. They are the ones that ended early (fast defaults, early prepayments), so
+    excluding the rest filters on outcome timing. Step 1 protected you: it chose vintages that are
+    ≥99.95% resolved, so Step 2 only had to drop 147 rows.</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<section class="source">
+  <h2>Read next</h2>
+  <p><strong>Primary source:</strong> Cameron Davidson-Pilon,
+  <a href="https://lifelines.readthedocs.io/en/latest/Survival%20Analysis%20intro.html"><em>Introduction to survival analysis</em></a>
+  (lifelines docs). About 10 minutes. Read up to the Kaplan–Meier section. Its example of
+  underestimating lifespans by ignoring censored subjects is the same mistake as §3 above, in
+  a different domain.</p>
+  <p class="small muted">Then re-read your own <a href="../../docs/lending-club-task-definition.md">task definition §3</a>.
+  It should now read as a set of consequences, not rules.</p>
+</section>
+
+<div class="ask"><strong>Stuck or unconvinced?</strong> Ask me in the terminal. For example:
+"why not use survival analysis instead of dropping in-flight loans?", or "would a 24-month
+performance window let me use 2016 loans?" (that's the stretch goal in §3 of your task doc).
+Pushing back is the fastest way to learn this.</div>
+
+<nav class="next">
+  <a href="../reference/pipeline-map.html">← Pipeline map</a>
+  <span class="muted">Next: Lesson 2, the time-machine test (Step 3b leakage) →</span>
+</nav>
+
+</main>
+
+<script>
+// Lesson-specific: the clock widget. Snapshot = Dec 2018 (data runs through 2018Q4).
+(() => {
+  const RESOLVED = { // measured share resolved, by term → year
+    36: {2012: 1.000, 2013: 1.000, 2014: 1.000, 2015: 0.9995, 2016: 0.718, 2017: 0.401, 2018: 0.120},
+    60: {2012: 1.000, 2013: 0.9997, 2014: 0.829, 2015: 0.671, 2016: 0.548, 2017: 0.331, 2018: 0.100},
+  };
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const SNAP = 2018 * 12 + 11; // Dec 2018
+  const issue = document.getElementById("issue");
+  const term = document.getElementById("term");
+  const label = document.getElementById("issueLabel");
+  const out = document.getElementById("readout");
+  const fmt = (m) => `${MONTHS[m % 12]} ${Math.floor(m / 12)}`;
+
+  function render() {
+    const i = 2012 * 12 + Number(issue.value);
+    const t = Number(term.value);
+    const mature = i + t;
+    const year = Math.floor(i / 12);
+    label.textContent = fmt(i);
+    const inV1 = t === 36 && year <= 2015;
+    const share = RESOLVED[t][year];
+    const lines = [
+      `matures   ${fmt(mature)}   (snapshot: ${fmt(SNAP)})`,
+      mature <= SNAP
+        ? `→ full term fits before the snapshot: ending observable`
+        : `→ ${mature - SNAP} months of its life fall AFTER the snapshot: possibly censored`,
+      `measured: ${(share * 100).toFixed(1)}% of ${t}-month loans issued in ${year} have resolved`,
+      `in v1 population? ${inV1 ? "yes" : "no"}`,
+    ];
+    out.textContent = lines.join("\n");
+  }
+  issue.addEventListener("input", render);
+  term.addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>
